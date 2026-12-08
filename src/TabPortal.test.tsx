@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import TabPortal from './TabPortal';
 
 jest.mock('tabbable', () => {
-  const lib = jest.requireActual('tabbable') as typeof import('tabbable');
+  const lib: typeof import('tabbable') = jest.requireActual('tabbable');
   return {
     __esModule: true,
     ...lib,
@@ -615,6 +615,98 @@ describe('TabPortal', () => {
     expect(getByTestId('3')).toHaveFocus();
     await user.tab({ shift: true });
     expect(getByTestId('2')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('1')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('8')).toHaveFocus();
+    await user.tab({ shift: true });
+    // Focus should have looped around.
+    expect(document.body).toHaveFocus();
+  });
+
+  it('tabs forward in the expected order with no content to jump to', async () => {
+    const { getByTestId } = render(
+      <TabPortal>
+        <input data-testid="1" />
+        <TabPortal.Portal />
+        <button data-testid="4" />
+        <button data-testid="8" tabIndex={1} />
+        <button data-testid="5" />
+        <select data-testid="2">
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+        </select>
+        <a href="#" data-testid="3">
+          Click here
+        </a>
+        <input data-testid="6" />
+        <a href="#" data-testid="7">
+          Click here
+        </a>
+      </TabPortal>,
+    );
+
+    expect(document.body).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('8')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('1')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('4')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('5')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('2')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('3')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('6')).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('7')).toHaveFocus();
+    await user.tab();
+    // Focus should have looped around.
+    expect(document.body).toHaveFocus();
+    await user.tab();
+    expect(getByTestId('8')).toHaveFocus();
+  });
+
+  it('tabs backward in the expected order with no content to jump to', async () => {
+    const { getByTestId } = render(
+      <TabPortal>
+        <input data-testid="1" />
+        <TabPortal.Portal />
+        <button data-testid="4" />
+        <button data-testid="8" tabIndex={1} />
+        <button data-testid="5" />
+        <select data-testid="2">
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+        </select>
+        <a href="#" data-testid="3">
+          Click here
+        </a>
+        <input data-testid="6" />
+        <a href="#" data-testid="7">
+          Click here
+        </a>
+      </TabPortal>,
+    );
+
+    expect(document.body).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('7')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('6')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('3')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('2')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('5')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(getByTestId('4')).toHaveFocus();
     await user.tab({ shift: true });
     expect(getByTestId('1')).toHaveFocus();
     await user.tab({ shift: true });

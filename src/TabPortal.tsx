@@ -28,31 +28,38 @@ const Portal = ({ to: tabPortal, ...rest }: PortalProps) => {
   const handleFocus = useCallback(
     (event: FocusEvent<FocusableElement>) => {
       event.stopPropagation();
-      let focused = false;
       const contentNode = contentRef.current;
+      const isMovingBackward = didMoveBackward(
+        event.currentTarget,
+        event.relatedTarget,
+      );
+
+      if (!contentNode) {
+        if (isMovingBackward) {
+          return focusBefore(portalRef.current!);
+        } else {
+          return focusAfter(portalRef.current!);
+        }
+      }
+
       if (contentNode) {
         const tabItems = getTabbableNodes(contentNode);
-        const isMovingBackward = didMoveBackward(
-          event.currentTarget,
-          event.relatedTarget,
-        );
         if (tabItems.length > 2) {
           const focusIndex = isMovingBackward ? tabItems.length - 2 : 1;
           tabItems[focusIndex].focus();
-          focused = true;
+          return;
         } else {
           if (isMovingBackward) {
-            focused = focusBefore(portalRef.current!);
+            return focusBefore(portalRef.current!);
           } else {
-            focused = focusAfter(portalRef.current!);
+            return focusAfter(portalRef.current!);
           }
         }
       }
-      if (!focused) {
-        document.body.tabIndex = 0;
-        document.body.focus();
-        document.body.removeAttribute('tabindex');
-      }
+
+      document.body.tabIndex = 0;
+      document.body.focus();
+      document.body.removeAttribute('tabindex');
     },
     [contentRef, portalRef],
   );
@@ -88,10 +95,10 @@ const Content = React.forwardRef<FocusableElement, ContentProps>(
 
     const handleFocusHead = useCallback(
       (event: FocusEvent<FocusableElement>) => {
+        const contentNode = contentRef.current!;
         event.stopPropagation();
         let focused = false;
 
-        const contentNode = contentRef.current!;
         if (event.relatedTarget && contentNode.contains(event.relatedTarget)) {
           // If focus moved here from inside the content, we're moving backward
           // and should thus move focus back to the last tabbable element before
@@ -135,7 +142,7 @@ const Content = React.forwardRef<FocusableElement, ContentProps>(
           document.body.removeAttribute('tabindex');
         }
       },
-      [portalRef],
+      [portalRef, contentRef],
     );
 
     const ref = useCallback(
