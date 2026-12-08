@@ -17,8 +17,9 @@
     "noImplicitAny": true,
     "jsx": "react-jsx",
     "outDir": "dist",
-    "lib": ["dom", "dom.iterable", "esnext"]
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "rootDir": "./src"
   },
-  "include": ["src"],
+  "include": ["src", "pages"],
   "exclude": ["node_modules"]
 }

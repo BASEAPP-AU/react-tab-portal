@@ -4,10 +4,7 @@ export default {
   moduleDirectories: ['node_modules', '<rootDir>'],
   testMatch: ['**/src/**/*.test.(ts|tsx)'],
   transform: {
-    '^.+\\.(js|jsx|ts|tsx)$': [
-      'babel-jest',
-      { configFile: './babel.config.js' },
-    ],
+    '^.+\\.(js|jsx|ts|tsx)$': ['ts-jest'],
   },
   moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx'],
 };
